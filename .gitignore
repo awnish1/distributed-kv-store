@@ -1,0 +1,19 @@
+# Executables
+server_app
+client_app
+
+# Object files
+*.o
+
+# VS Code
+.vscode/
+
+# Logs
+*.log
+
+# Runtime databases
+server/database*.txt
+database*.txt
+
+# macOS
+.DS_Store
