@@ -75,6 +75,7 @@ int main(int argc,char *argv[]){
 
     thread heartbeatThread(heartbeatLoop,port,ref(database));
     heartbeatThread.detach();
+    
 
     //Client side
 

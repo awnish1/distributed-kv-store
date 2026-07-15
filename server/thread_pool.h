@@ -21,6 +21,8 @@ class ThreadPool{
     std::condition_variable cv;
     std::vector<std::thread>workers;
 
+    bool stop=false;
+
     void workerThread();
 
     public:
@@ -28,7 +30,7 @@ class ThreadPool{
     ThreadPool(int numThread,KVStore & database,int port);
 
     void enqueue(int clientSocket);
-
+    ~ThreadPool();
 };
 
 #endif

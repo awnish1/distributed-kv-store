@@ -11,6 +11,21 @@ ThreadPool::ThreadPool(int numThreads,KVStore& database,int port):database(datab
         
         workers.emplace_back(&ThreadPool::workerThread,this);
     }
+
+}
+
+ThreadPool::~ThreadPool(){
+
+    {
+    lock_guard<mutex> lock(queueMutex);
+    stop = true;}
+
+    cv.notify_all();
+
+    for(auto &worker:workers){
+    if(worker.joinable())
+        worker.join();
+}
 }
 
 void ThreadPool::enqueue(int clientSocket){
@@ -27,8 +42,10 @@ void ThreadPool::workerThread(){
         unique_lock<mutex>lock(queueMutex);
 
         cv.wait(lock,[this]{
-            return !clientQueue.empty();
+            return stop || !clientQueue.empty();
         });
+
+        if(stop && clientQueue.empty()) return;
 
         int clientSocket=clientQueue.front();
         clientQueue.pop();
