@@ -5,6 +5,7 @@ const path = require("path");
 
 const PORT = Number(process.env.PORT || 3000);
 const KV_PORTS = [5001, 5002, 5003];
+const DATABASE_FILES = KV_PORTS.map((port) => `database${port}.txt`);
 
 function hashKey(key) {
   let hash = 0;
@@ -137,11 +138,34 @@ function sendJson(res, status, body) {
   res.end(JSON.stringify(body));
 }
 
+function readDatabaseFiles() {
+  return DATABASE_FILES.map((filename) => {
+    const filePath = path.join(__dirname, "..", "server", filename);
+
+    try {
+      return {
+        filename,
+        content: fs.readFileSync(filePath, "utf8") || "(empty)",
+      };
+    } catch (error) {
+      return {
+        filename,
+        content: `(unavailable: ${error.message})`,
+      };
+    }
+  });
+}
+
 const server = http.createServer((req, res) => {
   if (req.method === "GET" && req.url === "/") {
     const html = fs.readFileSync(path.join(__dirname, "public", "index.html"), "utf8");
     res.writeHead(200, { "Content-Type": "text/html" });
     res.end(html);
+    return;
+  }
+
+  if (req.method === "GET" && req.url === "/api/files") {
+    sendJson(res, 200, { files: readDatabaseFiles() });
     return;
   }
 

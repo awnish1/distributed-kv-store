@@ -127,6 +127,7 @@
           <button class="secondary" data-command="KEYS">KEYS</button>
           <button class="secondary" data-command="DELETE name">DELETE</button>
           <button class="secondary" data-command="CLEAR">CLEAR</button>
+          <button class="secondary" id="files">FILES</button>
         </div>
 
         <div class="status" id="status">Ready</div>
@@ -137,6 +138,7 @@
     <script>
       const commandInput = document.querySelector("#command");
       const runButton = document.querySelector("#run");
+      const filesButton = document.querySelector("#files");
       const output = document.querySelector("#output");
       const status = document.querySelector("#status");
 
@@ -166,6 +168,22 @@
           commandInput.value = button.dataset.command;
           runCommand();
         });
+      });
+
+      filesButton.addEventListener("click", async () => {
+        status.textContent = "Reading storage files...";
+
+        try {
+          const res = await fetch("/api/files");
+          const data = await res.json();
+          status.textContent = "Render storage files";
+          output.textContent = data.files
+            .map((file) => `${file.filename}\n${file.content}`)
+            .join("\n\n");
+        } catch (error) {
+          status.textContent = "Could not read files";
+          output.textContent = error.message;
+        }
       });
 
       runButton.addEventListener("click", runCommand);
