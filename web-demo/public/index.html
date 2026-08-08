@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Distributed KV Store Demo</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        background: #f7f8fa;
+        color: #1d2433;
+        font-family: Arial, sans-serif;
+      }
+
+      main {
+        width: min(920px, calc(100% - 32px));
+        margin: 40px auto;
+      }
+
+      h1 {
+        margin: 0 0 8px;
+        font-size: 32px;
+      }
+
+      p {
+        margin: 0 0 24px;
+        color: #596275;
+        line-height: 1.5;
+      }
+
+      .panel {
+        background: #ffffff;
+        border: 1px solid #d9dee8;
+        border-radius: 8px;
+        padding: 20px;
+      }
+
+      .row {
+        display: flex;
+        gap: 10px;
+      }
+
+      input {
+        flex: 1;
+        min-width: 0;
+        border: 1px solid #c7ceda;
+        border-radius: 6px;
+        padding: 12px 14px;
+        font-size: 16px;
+      }
+
+      button {
+        border: 0;
+        border-radius: 6px;
+        background: #1769e0;
+        color: white;
+        cursor: pointer;
+        font-size: 15px;
+        font-weight: 700;
+        padding: 12px 18px;
+      }
+
+      button.secondary {
+        background: #e9eef7;
+        color: #1d2433;
+      }
+
+      .examples {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin: 16px 0;
+      }
+
+      .status {
+        margin-top: 14px;
+        color: #596275;
+        font-size: 14px;
+      }
+
+      pre {
+        min-height: 180px;
+        margin: 16px 0 0;
+        overflow: auto;
+        border-radius: 8px;
+        background: #101826;
+        color: #f3f7ff;
+        padding: 16px;
+        white-space: pre-wrap;
+      }
+
+      @media (max-width: 640px) {
+        main {
+          margin-top: 24px;
+        }
+
+        .row {
+          flex-direction: column;
+        }
+
+        button {
+          width: 100%;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>Distributed Key-Value Store</h1>
+      <p>Run commands against the C++ TCP servers on ports 5001, 5002, and 5003.</p>
+
+      <section class="panel">
+        <div class="row">
+          <input id="command" value="SET name awnish" autocomplete="off" />
+          <button id="run">Run</button>
+        </div>
+
+        <div class="examples">
+          <button class="secondary" data-command="SET name awnish">SET</button>
+          <button class="secondary" data-command="GET name">GET</button>
+          <button class="secondary" data-command="EXISTS name">EXISTS</button>
+          <button class="secondary" data-command="COUNT">COUNT</button>
+          <button class="secondary" data-command="KEYS">KEYS</button>
+          <button class="secondary" data-command="DELETE name">DELETE</button>
+          <button class="secondary" data-command="CLEAR">CLEAR</button>
+        </div>
+
+        <div class="status" id="status">Ready</div>
+        <pre id="output">Output will appear here.</pre>
+      </section>
+    </main>
+
+    <script>
+      const commandInput = document.querySelector("#command");
+      const runButton = document.querySelector("#run");
+      const output = document.querySelector("#output");
+      const status = document.querySelector("#status");
+
+      async function runCommand() {
+        const command = commandInput.value.trim();
+
+        status.textContent = "Running...";
+
+        try {
+          const res = await fetch("/api/command", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ command }),
+          });
+
+          const data = await res.json();
+          status.textContent = data.routedTo ? `Routed to: ${data.routedTo}` : "Done";
+          output.textContent = `> ${command}\n${data.response}`;
+        } catch (error) {
+          status.textContent = "Backend unavailable";
+          output.textContent = error.message;
+        }
+      }
+
+      document.querySelectorAll("[data-command]").forEach((button) => {
+        button.addEventListener("click", () => {
+          commandInput.value = button.dataset.command;
+          runCommand();
+        });
+      });
+
+      runButton.addEventListener("click", runCommand);
+      commandInput.addEventListener("keydown", (event) => {
+        if (event.key === "Enter") runCommand();
+      });
+    </script>
+  </body>
+</html>

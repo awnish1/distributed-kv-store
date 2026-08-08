@@ -54,7 +54,7 @@ int main(int argc,char *argv[]){
 
     setsockopt(serverSocket,SOL_SOCKET,SO_REUSEADDR,&opt,sizeof(opt));
 
-    if(bind(serverSocket,(sockaddr*)&serverAddress,sizeof(serverAddress))<0){
+    if(::bind(serverSocket,(sockaddr*)&serverAddress,sizeof(serverAddress))<0){
 
         cerr<<"Bind Failed";
 

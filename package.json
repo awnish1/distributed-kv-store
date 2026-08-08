@@ -1,0 +1,6 @@
+{
+  "scripts": {
+    "build": "g++ server/*.cpp -o server_app -pthread",
+    "start": "sh scripts/start-render.sh"
+  }
+}
