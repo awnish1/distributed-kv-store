@@ -1,6 +1,7 @@
 {
   "scripts": {
     "build": "g++ server/*.cpp -o server_app -pthread",
-    "start": "sh scripts/start-render.sh"
+    "start": "sh scripts/start-render.sh",
+    "benchmark": "node scripts/benchmark-web.js"
   }
 }

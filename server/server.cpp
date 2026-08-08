@@ -16,6 +16,7 @@
 #include "heartbeat.h"
 #include "thread_pool.h"
 
+
 using namespace std;
 
 int main(int argc,char *argv[]){
@@ -84,7 +85,7 @@ int main(int argc,char *argv[]){
 
     cout<<"Waiting for client..."<<endl;
 
-    ThreadPool pool(4,database,port);
+    ThreadPool pool(14,database,port);
 
     while(true){ //for server session
 

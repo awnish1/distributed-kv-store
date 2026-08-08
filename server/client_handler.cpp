@@ -20,7 +20,7 @@ void handleClient(int clientSocket, KVStore &database,int myPort){
 
     size_t bufferSize=sizeof(buffer);
 
-    int bytesReceived=recv(clientSocket,buffer,bufferSize-1,0);
+    int bytesReceived=recv(clientSocket,buffer,bufferSize-1,0); //have waiting period also
 
     if(bytesReceived<0){
 
